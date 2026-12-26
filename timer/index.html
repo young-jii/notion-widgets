@@ -1,0 +1,15 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>집중 타이머</title><style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#3b3350}
+.card{min-height:100%;background:linear-gradient(120deg,#f1ebfb,#f8f0f6);border-radius:14px;padding:20px 24px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px}.l{font-size:14px;font-weight:600}.n{font-size:13px;color:#6f6388;margin-top:3px}
+.time{font-size:54px;font-weight:700;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums}.bt{display:flex;flex-wrap:wrap;gap:8px}
+button{border:0;border-radius:10px;padding:10px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer;background:#e3d8f5;color:#50398a}button.on{background:#d0bfee}button#go{background:#7c5cbf;color:#fff;min-width:76px}button:focus-visible{outline:2px solid #50398a;outline-offset:2px}
+.bar{height:8px;border-radius:9px;background:#e2d8f1;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#7c5cbf;border-radius:9px}
+</style></head><body><div class="card"><div class="top"><div><div class="l" id="l">집중 시간</div><div class="n" id="n"></div></div><div class="time" id="t">25:00</div><div class="bt"><button data-m="25" class="on">집중 25분</button><button data-m="50">집중 50분</button><button data-m="5">휴식 5분</button><button id="go">시작</button><button id="re">처음으로</button></div></div><div class="bar"><i id="b"></i></div></div>
+<script>
+const $=i=>document.getElementById(i);let mins=25,left=1500,end=0,done=0;const day=new Date().toDateString();try{const s=JSON.parse(localStorage.getItem('focus')||'{}');if(s.day==day)done=s.done}catch(e){}
+function draw(){$('t').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('b').style.width=(1-left/mins/60)*100+'%';$('n').textContent='오늘 집중 '+done+'번 완료';$('go').textContent=end?'멈춤':'시작';$('l').textContent=left?(mins==5?'휴식 시간':'집중 시간'):'끝났어요!'}
+function tick(){if(!end)return;left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){end=0;if(mins!=5){done++;try{localStorage.setItem('focus',JSON.stringify({day,done}))}catch(e){}}}draw()}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelector('.on').classList.remove('on');b.classList.add('on');mins=+b.dataset.m;left=mins*60;end=0;draw()});
+$('go').onclick=()=>{if(end){tick();end=0}else{if(!left)left=mins*60;end=Date.now()+left*1000}draw()};$('re').onclick=()=>{end=0;left=mins*60;draw()};setInterval(tick,250);draw()
+</script></body></html>

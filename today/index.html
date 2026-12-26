@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>오늘</title><style>
+*{box-sizing:border-box;margin:0}html,body{height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#3b3350;background:transparent}
+.card{min-height:100%;background:linear-gradient(165deg,#f1ebfb 0%,#f8f0f6 100%);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.hi{font-size:13px;color:#6f6388}.time{font-size:52px;font-weight:700;letter-spacing:-2px;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:2px}.date{font-size:15px;font-weight:600;margin-top:4px}
+.mh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:8px}.mh button{border:0;background:none;color:#6b4fa8;font-size:18px;width:32px;height:32px;border-radius:8px;cursor:pointer}.mh button:hover{background:#e3d8f5}
+.g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:13px;row-gap:3px}.g span{height:28px;line-height:28px}.w{color:#7b7092;font-size:12px}.s{color:#b83f74}.t{background:#7c5cbf;color:#fff;font-weight:700;border-radius:50%;width:28px;margin:auto}
+.r{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px}.r b{font-variant-numeric:tabular-nums}.bar{height:8px;border-radius:9px;background:#e2d8f1;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:#7c5cbf}.p+.p{margin-top:12px}.p+.p i{background:#d0608f}
+@media(max-height:400px){.cal{display:none}}@media(max-height:200px){.pro{display:none}}
+@media(min-width:560px){.card{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;column-gap:32px}.cal{grid-row:1/3;grid-column:2}}
+</style></head><body><div class="card"><div><div class="hi" id="hi"></div><div class="time" id="t"></div><div class="date" id="d"></div></div>
+<div class="cal"><div class="mh"><button id="a" aria-label="이전 달">‹</button><span id="m"></span><button id="b" aria-label="다음 달">›</button></div><div class="g" id="g"></div></div>
+<div class="pro"><div class="p"><div class="r"><span id="yl"></span><b id="yp"></b></div><div class="bar"><i id="yb"></i></div></div><div class="p"><div class="r"><span id="ml"></span><b id="mp"></b></div><div class="bar"><i id="mb"></i></div></div></div></div>
+<script>
+const $=i=>document.getElementById(i),W='일월화수목금토';let off=0,last='';
+function cal(){const n=new Date(),f=new Date(n.getFullYear(),n.getMonth()+off,1),y=f.getFullYear(),m=f.getMonth(),l=new Date(y,m+1,0).getDate();$('m').textContent=y+'년 '+(m+1)+'월';
+let h=[...W].map((w,i)=>`<span class="w${i?'':' s'}">${w}</span>`).join('')+'<span></span>'.repeat(f.getDay());for(let i=1;i<=l;i++){const c=!off&&i==n.getDate()?'t':new Date(y,m,i).getDay()==0?'s':'';h+=`<span class="${c}">${i}</span>`}$('g').innerHTML=h}
+function pct(k,a,b,n){const v=Math.floor((n-a)/(b-a)*100);$(k+'p').textContent=v+'%';$(k+'b').style.width=v+'%'}
+function tick(){const n=new Date(),h=n.getHours(),y=n.getFullYear(),m=n.getMonth();$('t').textContent=String(h).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');$('d').textContent=`${m+1}월 ${n.getDate()}일 ${W[n.getDay()]}요일`;
+$('hi').textContent=h<5?'늦은 밤이에요. 푹 쉬어요':h<12?'좋은 아침이에요':h<18?'오늘도 차근차근':'오늘 하루 수고했어요';
+$('yl').textContent=y+'년';$('ml').textContent=(m+1)+'월';pct('y',new Date(y,0,1),new Date(y+1,0,1),n);pct('m',new Date(y,m,1),new Date(y,m+1,1),n);if(last!=n.toDateString()){last=n.toDateString();cal()}}
+$('a').onclick=()=>{off--;cal()};$('b').onclick=()=>{off++;cal()};$('m').onclick=()=>{off=0;cal()};tick();setInterval(tick,1000)
+</script></body></html>
